@@ -1,5 +1,7 @@
 // @ts-check
-// Wave 2.0 art direction: polar-night ink, frozen stone, electric cyan, signal gold, rose spawn.
+// Wave 2.0 art direction: the candy world (approved style A, bright & cute).
+// Everything is soft and edible: berry ink, frosting snow, mint candy, caramel gold,
+// strawberry rose, cocoa bark and grape violet. Same ramp roles as before, new colour world.
 import { rampFrom, makeStyle, Z, materialId } from '../../engine/pixelcore.js';
 
 export const VIEW_W = 420;
@@ -9,43 +11,44 @@ export const WORLD_H = 1320;
 export const CENTER_X = WORLD_W / 2;
 export const CENTER_Y = WORLD_H / 2;
 
-export const INK = rampFrom([0x02050c, 0x071226, 0x0d1b36, 0x14264a, 0x1d3763], 6);
-export const STONE = rampFrom([0x08101f, 0x0e1a31, 0x16264a, 0x213765, 0x31507e, 0x52709a], 7);
-export const SNOW = rampFrom([0x33445f, 0x5b7598, 0x8facc8, 0xc5d9e8, 0xf0f7ff], 6);
-export const CYAN = rampFrom([0x042c35, 0x08656e, 0x13a7a7, 0x4fe8cd, 0xb6f7ea], 6);
-export const GOLD = rampFrom([0x3b250b, 0x8a6119, 0xd59b2d, 0xffd76b, 0xffe9a8], 6);
-export const ROSE = rampFrom([0x2a0714, 0x57182e, 0x8a2440, 0xe05870, 0xff9eb0], 6);
-export const BARK = rampFrom([0x090b12, 0x151827, 0x25283a, 0x3b3d4e, 0x596075], 6);
-export const VIOLET = rampFrom([0x100d22, 0x1c1938, 0x302a55, 0x4a3f78, 0x6f62a5], 6);
+export const INK = rampFrom([0x120616, 0x1e0a24, 0x2c1033, 0x3a1640, 0x4a1e4d], 6);
+export const STONE = rampFrom([0x140d16, 0x241a2b, 0x3d2c46, 0x5a4263, 0x7a5d82, 0x9d7fa3], 7);
+export const SNOW = rampFrom([0xb8808e, 0xd8a8b0, 0xf0c8cc, 0xffe4e0, 0xfff8f4], 6);
+export const CYAN = rampFrom([0x06333d, 0x0b6b78, 0x14b8b4, 0x5ff0d6, 0xc9fff2], 6);
+export const GOLD = rampFrom([0x4a2a08, 0xa06a12, 0xf0a82a, 0xffd76b, 0xfff0b8], 6);
+export const ROSE = rampFrom([0x3a0a1a, 0x7a1c36, 0xb03050, 0xf06a86, 0xffb2c0], 6);
+export const BARK = rampFrom([0x2a1018, 0x4a1c28, 0x6a2c38, 0x8a4048, 0xa85858], 6);
+export const VIOLET = rampFrom([0x1c0f22, 0x301a3c, 0x4a2a5c, 0x6a407e, 0x8f62a5], 6);
 export const RAMPS = [INK, STONE, SNOW, CYAN, GOLD, ROSE, BARK, VIOLET];
 
+/** Bubble-candy UI: plum glass panels, frosting ink, strawberry accent, caramel gold. */
 export const UI = {
-  ink: 0xe9f2fd,
-  dim: 0x93a9cc,
-  faint: 0x38445f,
-  panel: 0x0d1729,
-  panel2: 0x111e35,
-  line: 0x213765,
-  cyan: 0x4fe8cd,
-  cyanHi: 0xb6f7ea,
-  gold: 0xffd76b,
-  rose: 0xe05870,
-  danger: 0xff4d6d,
-  black: 0x02050c,
+  ink: 0xffe6f2,
+  dim: 0xd8a0bc,
+  faint: 0x6a2c48,
+  panel: 0x3a1030,
+  panel2: 0x4a1840,
+  line: 0x7a3058,
+  cyan: 0x69f0e0,
+  cyanHi: 0xc9fff2,
+  gold: 0xffc84a,
+  rose: 0xff7a95,
+  danger: 0xff5a7a,
+  black: 0x1e0a24,
 };
 
 export const MAT = {
   matte: materialId({ receive: 1, gloss: 0.05 }),
-  snow: materialId({ receive: 1, gloss: 0.28, reflect: 0.04 }),
-  stone: materialId({ receive: 1, gloss: 0.12 }),
+  snow: materialId({ receive: 1, gloss: 0.52, reflect: 0.04 }),
+  stone: materialId({ receive: 1, gloss: 0.2 }),
   rune: materialId({ receive: 0.65, gloss: 0.35 }),
   ink: materialId({ unlit: true }),
 };
 
 export const STYLE = {
   actor: makeStyle({ z: Z.ACTOR, occ: 0, shade: 'round', mat: MAT.matte }),
-  actorDark: makeStyle({ z: Z.ACTOR, occ: 0, shade: 'round', mat: MAT.matte, outline: 0x02050c }),
-  enemy: makeStyle({ z: Z.ACTOR, occ: 0, shade: 'round', mat: MAT.matte, outline: 0x2a0714 }),
+  actorDark: makeStyle({ z: Z.ACTOR, occ: 0, shade: 'round', mat: MAT.matte, outline: 0x120616 }),
+  enemy: makeStyle({ z: Z.ACTOR, occ: 0, shade: 'round', mat: MAT.matte, outline: 0x3a0a1a }),
   prop: makeStyle({ z: Z.PROP, occ: 80, shade: 'round', mat: MAT.stone }),
   bolt: makeStyle({ z: Z.HERO, occ: 0, emis: 150, emisGI: 70, shade: 'round', mat: MAT.rune }),
   gem: makeStyle({ z: Z.HERO, occ: 0, emis: 120, emisGI: 50, shade: 'round', mat: MAT.rune }),

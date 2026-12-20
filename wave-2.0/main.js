@@ -11,6 +11,11 @@ import {
   VIEW_W, VIEW_H, WORLD_W, WORLD_H, CENTER_X, CENTER_Y,
   INK, STONE, SNOW, CYAN, GOLD, ROSE, BARK, VIOLET, RAMPS, MAT, UI,
 } from './src/art/theme.js';
+import { MOOD, ENV as CANDY_ENV } from './src/art/candy.js';
+import {
+  drawGem, drawCoin, drawEnemy as drawEnemyArt, drawShot, drawEnemyShot,
+  drawMinion, drawOrbitShard, drawLantern, drawHero,
+} from './src/art/vocab.js';
 import { C } from './src/game/config.js';
 import { createSim } from './src/game/sim.js';
 import { hudSnapshot } from './src/game/hud.js';
@@ -23,11 +28,25 @@ setFrame(W, H);
 C.ARENA.w = WORLD_W;
 C.ARENA.h = WORLD_H;
 
-const CYAN_L = hexToLinear(0x69e8d4);
-const GOLD_L = hexToLinear(0xffc85c);
-const BLUE_L = hexToLinear(0x5b8dff);
-const ROSE_L = hexToLinear(0xe05870);
-const FOG_L = hexToLinear(0x10284a);
+// The candy world's light (approved style A): warm cream key, mint accent, berry dusk.
+const CYAN_L = hexToLinear(MOOD.cyan);
+const GOLD_L = hexToLinear(MOOD.gold);
+const BLUE_L = hexToLinear(MOOD.blue);
+const KEY_L = hexToLinear(MOOD.key);
+const SKY_A = {
+  ...CANDY_ENV.sky,
+  top: hexToLinear(CANDY_ENV.sky.top), bottom: hexToLinear(CANDY_ENV.sky.bottom),
+  glow: { ...CANDY_ENV.sky.glow, color: hexToLinear(CANDY_ENV.sky.glow.color) },
+};
+const AMBIENT_A = {
+  ...CANDY_ENV.ambient,
+  near: hexToLinear(CANDY_ENV.ambient.near).map((v) => v * 0.8),
+  far: hexToLinear(CANDY_ENV.ambient.far).map((v) => v * 0.9),
+};
+const GI_A = { ...CANDY_ENV.gi, sky: hexToLinear(CANDY_ENV.gi.sky).map((v) => v * 0.14) };
+const { key: KEY_DIR, sky: _sky, ambient: _ambient, gi: _gi, rim: RIM_A, shafts: SHAFTS_A, sun: SUN_A, ...ENV_REST } = CANDY_ENV;
+const SHAFTS_AL = { ...SHAFTS_A, color: hexToLinear(SHAFTS_A.color) };
+const SUN_AL = { ...SUN_A, color: KEY_L };
 
 const STACK = layerStack({
   planes: [
@@ -48,8 +67,8 @@ const LIT_RAMPS = mixRamps([STONE, SNOW, CYAN, GOLD, ROSE], [CYAN_L, GOLD_L], {
 registerPalette('wave2', buildPalette({ ramps: [...RAMPS, ...LIT_RAMPS], grey: 8 }));
 
 const KEY_PATCH = keyLight({
-  azimuth: 112, elevation: 54, color: CYAN_L, intensity: 0.72,
-  length: 92, actor: 20, caster: 44, unit: [W, H],
+  azimuth: KEY_DIR.azimuth, elevation: KEY_DIR.elevation, color: KEY_L, intensity: KEY_DIR.intensity,
+  length: KEY_DIR.length, actor: KEY_DIR.actor, caster: KEY_DIR.caster, unit: [W, H],
 });
 const ENV = withUrlEnv(STACK.apply(mergeEnv({
   palette: 'wave2',
@@ -94,19 +113,30 @@ const ENV = withUrlEnv(STACK.apply(mergeEnv({
     { x: CENTER_X, y: CENTER_Y, w: 150, h: 92, color: CYAN_L, gain: 0.55, shape: 'pool', falloff: 0.72, onMaterial: 0.75, level: 1 },
   ],
   areaGlow: { color: CYAN_L, gain: 0.7, levels: [1, 0.55, 0.25], spread: 1, height: 110, wobble: 0.22 },
+  // the candy world's overrides (colour world, key angle, haze, bloom, grade)
+  ...ENV_REST,
+  sky: SKY_A,
+  ambient: AMBIENT_A,
+  gi: GI_A,
+  shafts: SHAFTS_AL,
+  sun: SUN_AL,
+  rim: { plane: true, dir: KEY_PATCH.sun.dir, color: KEY_L, width: 2, fg: false, ...RIM_A },
 }, KEY_PATCH)));
 
 const STYLE = {
   shadow: makeStyle({ z: Z.SURFACE - 0.012, occ: 0, shade: 'flat', mat: MAT.ink }),
-  body: makeStyle({ z: Z.ACTOR, occ: 0, shade: 'round', mat: MAT.matte, outline: 0x02050c }),
-  enemy: makeStyle({ z: Z.ACTOR, occ: 0, shade: 'round', mat: MAT.matte, outline: 0x2a0714 }),
-  boss: makeStyle({ z: Z.ACTOR, occ: 0, shade: 'round', mat: MAT.matte, outline: 0xffb03d }),
+  body: makeStyle({ z: Z.ACTOR, occ: 0, shade: 'round', mat: MAT.matte, outline: 0x2a0714 }),
+  hero: makeStyle({ z: Z.ACTOR, occ: 0, shade: 'round', mat: MAT.matte }),
+  enemy: makeStyle({ z: Z.ACTOR, occ: 0, shade: 'round', mat: MAT.matte, outline: 0x3a0a1a }),
+  boss: makeStyle({ z: Z.ACTOR, occ: 0, shade: 'round', mat: MAT.matte, outline: 0xffe4e0 }),
   bolt: makeStyle({ z: Z.HERO, occ: 0, emis: 150, emisGI: 62, shade: 'round', mat: MAT.rune }),
   goldBolt: makeStyle({ z: Z.HERO, occ: 0, emis: 135, emisGI: 52, shade: 'round', mat: MAT.rune }),
   roseBolt: makeStyle({ z: Z.HERO, occ: 0, emis: 115, emisGI: 42, shade: 'round', mat: MAT.rune, outline: 0x2a0714 }),
   gem: makeStyle({ z: Z.HERO, occ: 0, emis: 105, emisGI: 42, shade: 'round', mat: MAT.rune }),
   prop: makeStyle({ z: Z.PROP, occ: 0, shade: 'round', mat: MAT.stone }),
 };
+
+const RAMP = { INK, STONE, SNOW, CYAN, GOLD, ROSE, BARK, VIOLET };
 
 const hex = (v, fallback = 0xffffff) => {
   if (typeof v === 'number') return v & 0xffffff;
@@ -115,6 +145,39 @@ const hex = (v, fallback = 0xffffff) => {
 };
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const len2 = (x, y) => Math.sqrt(x * x + y * y) || 1;
+const TAU = Math.PI * 2;
+
+// ---- bubble-candy HUD: plum glass panels, frosting ink, strawberry accent ----------------
+const SK = { panel: 0x3a1030, panelA: 0.66, chipA: 0.82, ink: 0xffe6f2, dim: 0xd8a0bc, accent: 0xff7aa8, gold: 0xffc84a, hi: 0xffffff };
+
+/** Rounded (pill) rectangle out of UI rect rows - the UI batch only draws rects. */
+function pill(ui, x, y, w, h, color, alpha, r = 3) {
+  r = Math.max(0, Math.min(r, Math.floor(h / 2), Math.floor(w / 2)));
+  if (r < 1) { ui.rect(x, y, w, h, color, alpha); return; }
+  ui.rect(x + r, y, w - 2 * r, h, color, alpha);
+  for (let i = 0; i < r; i++) {
+    const inset = Math.round(r - Math.sqrt(Math.max(0, r * r - (r - i - 0.5) ** 2)));
+    ui.rect(x + inset, y + i, w - 2 * inset, 1, color, alpha);
+    ui.rect(x + inset, y + h - 1 - i, w - 2 * inset, 1, color, alpha);
+  }
+}
+
+/** A chunky pixel heart for the HP candy (the UI batch draws rects only). */
+function candyHeart(ui, x, y, color, alpha = 1) {
+  const rows = ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'];
+  for (let j = 0; j < rows.length; j++) {
+    for (let i = 0; i < rows[j].length; i++) if (rows[j][i] === '#') ui.rect(x + i, y + j, 1, 1, color, alpha);
+  }
+}
+
+/** A tiny strawberry with a leaf, used as the boss-bar badge. */
+function candyBerry(ui, x, y) {
+  ui.rect(x + 1, y, 3, 1, 0x5ff0d6, 1);
+  ui.rect(x, y + 1, 5, 3, 0xff7a95, 1);
+  ui.rect(x + 1, y + 4, 3, 2, 0xf06a86, 1);
+  ui.rect(x + 2, y + 6, 1, 1, 0xb03050, 1);
+  ui.rect(x + 1, y + 2, 1, 1, 0xffe4e0, 1);
+}
 
 // Presentation-layer names and one-line reads for the upgrade cards (the sim ships keys only).
 const INFO = {
@@ -189,6 +252,9 @@ function createWaveScene(app) {
   let paused = false;
   let restarted = 0;
   let lastMode = 'idle';
+  // Display-only UI animation state (combo / fever / number pops). The sim never reads it.
+  let uiPrevKills = -1, uiPrevScore = -1, uiCombo = 0, uiComboT = -9, uiScorePopT = -9;
+  const uiKillLog = [];
 
   function startRun(seed = runSeed) {
     runSeed = seed >>> 0;
@@ -202,6 +268,8 @@ function createWaveScene(app) {
     target.y = sim.state.player.y - 13;
     target.vx = target.vy = 0;
     prints.length = 0;
+    uiPrevKills = -1; uiPrevScore = -1; uiCombo = 0; uiComboT = -9; uiScorePopT = -9;
+    uiKillLog.length = 0;
     cam.setScene({ pxW: WORLD_W, pxH: WORLD_H });
     cam.snap(target);
   }
@@ -340,101 +408,30 @@ function createWaveScene(app) {
       if (age > 7) continue;
       const k = age < 5 ? 1 : (7 - age) / 2;
       const ca = Math.cos(fp.a), sa = Math.sin(fp.a);
-      b.ellipse(fp.x, fp.y, 2.1 * k + 0.4, 1.15 * k + 0.3, fp.a, fp.seed ? 0x0a1a33 : 0x0c1f3c);
+      b.ellipse(fp.x, fp.y, 2.1 * k + 0.4, 1.15 * k + 0.3, fp.a, fp.seed ? 0x3a0a1a : 0x2a0714);
       void ca; void sa;
     }
     for (const e of sim.state.enemies) {
       if (e.dead) continue;
-      b.ellipse(e.x, e.y + e.r * 0.62, e.r * 0.9, e.r * 0.34, 0, 0x02050c);
+      b.ellipse(e.x, e.y + e.r * 0.62, e.r * 0.9, e.r * 0.34, 0, 0x120616);
     }
     const p = sim.state.player;
-    b.ellipse(p.x, p.y + 10, 12, 4, 0, 0x02050c);
+    b.ellipse(p.x, p.y + 10, 12, 4, 0, 0x120616);
   }
 
   function drawPickups(b, fx) {
     for (const g of sim.state.gems) {
-      const bob = Math.sin(g.t * 4) * 1.5;
       b.style(STYLE.gem);
-      b.tri(g.x, g.y - 5 + bob, g.x - 4, g.y + bob, g.x + 4, g.y + bob, g.tier >= 3 ? CYAN[4] : CYAN[3]);
-      b.tri(g.x, g.y + 5 + bob, g.x - 4, g.y + bob, g.x + 4, g.y + bob, g.tier >= 2 ? CYAN[3] : CYAN[2]);
-      if ((g.t * 5) % 1 < 0.35) fx.star(g.x + 3, g.y - 5 + bob, 4, CYAN[4], 0.8, 1);
+      drawGem(b, fx, g, RAMP);
     }
     for (const c of sim.state.coins) {
-      const bob = Math.sin(c.t * 4.4) * 1.2;
       b.style(STYLE.goldBolt);
-      b.circle(c.x, c.y + bob, 3.5, GOLD[3]);
-      b.pixel(c.x - 1, c.y - 1 + bob, GOLD[4]);
+      drawCoin(b, fx, c, RAMP);
     }
   }
 
-  function eyePair(b, e, color = ROSE[4]) {
-    const p = sim.state.player;
-    let ux = p.x - e.x, uy = p.y - e.y;
-    const d = Math.hypot(ux, uy) || 1;
-    ux /= d; uy /= d;
-    const nx = -uy, ny = ux, fwd = e.r * 0.24, sep = e.r * 0.27;
-    const rr = Math.max(1.3, e.r * 0.12);
-    for (const side of [-1, 1]) {
-      const x = e.x + ux * fwd + nx * sep * side, y = e.y + uy * fwd + ny * sep * side;
-      b.circle(x, y, rr, color);
-      b.pixel(x - ux * 0.4, y - uy * 0.4, 0xfff3f5);
-    }
-  }
-
-  function drawEnemy(b, e) {
-    const col = hex(e.color, ROSE[3]);
-    const flash = e.flash > 0;
-    const body = flash ? 0xffe7ef : col;
-    b.style(e.boss ? STYLE.boss : STYLE.enemy);
-    if (e.boss) {
-      const r = e.r;
-      for (let i = 0; i < 8; i++) {
-        const a = i * Math.PI / 4 + e.t * 0.2;
-        b.tri(e.x + Math.cos(a) * r * 0.55, e.y + Math.sin(a) * r * 0.55,
-          e.x + Math.cos(a - 0.18) * r * 0.92, e.y + Math.sin(a - 0.18) * r * 0.92,
-          e.x + Math.cos(a + 0.18) * r * 0.92, e.y + Math.sin(a + 0.18) * r * 0.92,
-          ROSE[1]);
-      }
-      b.circle(e.x, e.y, r * 0.78, body);
-      b.circle(e.x, e.y, r * 0.48, ROSE[2]);
-      b.circle(e.x, e.y - r * 0.1, r * 0.18, GOLD[3]);
-      eyePair(b, e, GOLD[4]);
-      return;
-    }
-    if (e.kind === 'runner') {
-      const a = Math.atan2(e.vy, e.vx) || 0;
-      b.tri(e.x + Math.cos(a) * e.r, e.y + Math.sin(a) * e.r,
-        e.x + Math.cos(a + 2.45) * e.r * 0.9, e.y + Math.sin(a + 2.45) * e.r * 0.9,
-        e.x + Math.cos(a - 2.45) * e.r * 0.9, e.y + Math.sin(a - 2.45) * e.r * 0.9,
-        body);
-      b.circle(e.x - Math.cos(a) * 2, e.y - Math.sin(a) * 2, e.r * 0.42, ROSE[2]);
-      b.circle(e.x + Math.cos(a) * e.r * 0.34, e.y + Math.sin(a) * e.r * 0.34, Math.max(1.4, e.r * 0.13), GOLD[4]);
-    } else if (e.kind === 'tank' || e.kind === 'elite') {
-      b.circle(e.x, e.y, e.r, body);
-      b.circle(e.x - e.r * 0.25, e.y - e.r * 0.2, e.r * 0.44, ROSE[2]);
-      b.rect(e.x - e.r * 0.58, e.y - 1, e.r * 1.16, 2, ROSE[1]);
-      b.rect(e.x - e.r * 0.46, e.y - e.r * 0.48, e.r * 0.92, Math.max(2, e.r * 0.12), STONE[3]);
-      eyePair(b, e, e.kind === 'elite' ? ROSE[4] : GOLD[4]);
-      if (e.kind === 'elite') {
-        for (let i = 0; i < 5; i++) {
-          const a = i * Math.PI * 2 / 5 + e.t;
-          b.line(e.x + Math.cos(a) * e.r * 0.5, e.y + Math.sin(a) * e.r * 0.5,
-            e.x + Math.cos(a) * e.r * 1.15, e.y + Math.sin(a) * e.r * 1.15, 2, ROSE[4]);
-        }
-      }
-    } else if (e.kind === 'spitter') {
-      b.circle(e.x, e.y, e.r, body);
-      b.circle(e.x, e.y - 2, e.r * 0.55, VIOLET[2]);
-      b.circle(e.x, e.y - 2, e.r * 0.22, ROSE[4]);
-      eyePair(b, e, CYAN[4]);
-    } else {
-      // chaser: a lumpy rose void-spawn, not a plain token.
-      b.circle(e.x, e.y, e.r * 0.86, body);
-      b.circle(e.x - e.r * 0.42, e.y + e.r * 0.1, e.r * 0.46, flash ? body : ROSE[2]);
-      b.circle(e.x + e.r * 0.38, e.y + e.r * 0.12, e.r * 0.42, flash ? body : ROSE[2]);
-      b.circle(e.x, e.y - e.r * 0.22, e.r * 0.24, ROSE[4]);
-      eyePair(b, e, ROSE[4]);
-    }
+  function drawEnemy(b, fx, e) {
+    drawEnemyArt(b, fx, e, sim.state.player, { enemy: STYLE.enemy, boss: STYLE.boss }, RAMP, e.flash > 0);
   }
 
   function drawWeaponFields(b, fx) {
@@ -454,9 +451,7 @@ function createWaveScene(app) {
         for (let k = 0; k < n; k++) {
           const a = base + (k / n) * Math.PI * 2;
           const x = p.x + Math.cos(a) * st.radius, y = p.y + Math.sin(a) * st.radius;
-          const tx = -Math.sin(a), ty = Math.cos(a);
-          b.tri(x + tx * 7, y + ty * 7, x - tx * 7, y - ty * 7, x + Math.cos(a) * 4, y + Math.sin(a) * 4, hex(def.color, 0xc7a6ff));
-          fx.glow(x, y, 10, hex(def.color, 0xc7a6ff), 0.12, 1.5);
+          drawOrbitShard(b, fx, x, y, a, RAMP);
         }
       }
     }
@@ -465,35 +460,10 @@ function createWaveScene(app) {
   function drawProjectiles(b, fx) {
     for (const bl of sim.state.pbullets) {
       const sp = len2(bl.vx, bl.vy), ux = bl.vx / sp, uy = bl.vy / sp;
-      if (bl.kind === 'boom') {
-        b.style(STYLE.goldBolt);
-        b.circle(bl.x, bl.y, 5, GOLD[3]);
-        b.line(bl.x - 5, bl.y, bl.x + 5, bl.y, 2, GOLD[4]);
-        b.line(bl.x, bl.y - 5, bl.x, bl.y + 5, 2, GOLD[4]);
-      } else if (bl.kind === 'fire') {
-        b.style(STYLE.roseBolt);
-        b.circle(bl.x, bl.y, 6, 0xff9b5c);
-        fx.glow(bl.x, bl.y, 16, 0xff9b5c, 0.22, 2);
-      } else if (bl.kind === 'missile') {
-        b.style(STYLE.roseBolt);
-        b.tri(bl.x + ux * 8, bl.y + uy * 8, bl.x - uy * 4 - ux * 4, bl.y + ux * 4 - uy * 4, bl.x + uy * 4 - ux * 4, bl.y - ux * 4 - uy * 4, ROSE[3]);
-        fx.line(bl.x - ux * 8, bl.y - uy * 8, bl.x - ux * 15, bl.y - uy * 15, 2, ROSE[4], 0.35);
-      } else {
-        b.style(STYLE.bolt);
-        b.line(bl.x - ux * 5, bl.y - uy * 5, bl.x + ux * 8, bl.y + uy * 8, 3, CYAN[4]);
-        b.pixel(bl.x + ux * 8, bl.y + uy * 8, 0xeaf6ff);
-      }
+      drawShot(b, fx, bl, ux, uy, { bolt: STYLE.bolt, gold: STYLE.goldBolt, rose: STYLE.roseBolt }, RAMP);
     }
-    for (const eb of sim.state.ebullets) {
-      b.style(STYLE.roseBolt);
-      b.circle(eb.x, eb.y, eb.r + 1, ROSE[3]);
-      b.circle(eb.x, eb.y, Math.max(2, eb.r - 2), ROSE[4]);
-    }
-    for (const m of sim.state.minions) {
-      b.style(STYLE.gem);
-      b.circle(m.x, m.y, 5, 0xa8ff9e);
-      b.pixel(m.x - 1, m.y - 1, 0xe6ffdf);
-    }
+    for (const eb of sim.state.ebullets) drawEnemyShot(b, fx, eb, { rose: STYLE.gem }, RAMP);
+    for (const m of sim.state.minions) drawMinion(b, fx, m, { gem: STYLE.gem }, RAMP);
   }
 
   function drawPlayer(b, fx) {
@@ -503,28 +473,20 @@ function createWaveScene(app) {
     const fx0 = p.faceX || 0, fy0 = p.faceY || -1;
     const lx = p.x + fx0 * 2 - fy0 * 7;
     const ly = p.y + fy0 * 2 + fx0 * 7 + 5;
-    b.style(STYLE.body);
     const spd = Math.hypot(p.vx, p.vy);
     if (spd > 12) {
+      // a sugar-dust trail behind the run, in whole px
+      b.style(STYLE.roseBolt);
       const bx = -p.vx / spd, by = -p.vy / spd;
       b.tri(p.x + bx * 5 - by * 5, p.y + by * 5 + bx * 5 + bob,
         p.x + bx * 5 + by * 5, p.y + by * 5 - bx * 5 + bob,
-        p.x + bx * 14, p.y + by * 14 + bob, VIOLET[1]);
+        p.x + bx * 14, p.y + by * 14 + bob, ROSE[1]);
     }
-    // cloak and hood: a small readable lantern-bearer at 1×.
-    b.tri(p.x - 8, p.y + 10 + bob, p.x + 8, p.y + 10 + bob, p.x, p.y - 6 + bob, VIOLET[2]);
-    b.ellipse(p.x, p.y + 3 + bob, 6.5, 8, 0, VIOLET[3]);
-    b.circle(p.x, p.y - 7 + bob, 5.8, STONE[2]);
-    b.circle(p.x + fx0 * 1.8, p.y - 6.4 + bob + fy0 * 1.4, 3.1, INK[0]);
-    b.pixel(p.x + fx0 * 3 - 1, p.y - 7 + bob + fy0 * 2, CYAN[3]);
-    b.pixel(p.x - 2, p.y - 10 + bob, STONE[4]);
-    b.pixel(p.x - 2, p.y + 2 + bob, GOLD[2]);
-    // the lantern is separate bright gold: the readability anchor and the moving light source.
+    drawHero(b, fx, p, bob, { hero: STYLE.hero }, RAMP);
+    // the heart lantern on its stick: the readability anchor and the moving light source.
     b.style(STYLE.goldBolt);
     b.line(p.x + fx0 * 3, p.y - 1 + bob, lx, ly, 1, GOLD[2]);
-    b.circle(lx, ly, 2.8, GOLD[3]);
-    b.pixel(lx - 1, ly - 1, GOLD[4]);
-    fx.glow(lx, ly, 13, GOLD[3], 0.2, 2);
+    drawLantern(b, fx, lx, ly, { gold: STYLE.goldBolt }, RAMP);
   }
 
   function drawFxLayer(fx) {
@@ -645,7 +607,7 @@ function createWaveScene(app) {
       drawShadows(b);
       drawPickups(b, fx);
       drawWeaponFields(b, fx);
-      for (const e of sim.state.enemies) if (!e.dead) drawEnemy(b, e);
+      for (const e of sim.state.enemies) if (!e.dead) drawEnemy(b, fx, e);
       drawProjectiles(b, fx);
       drawPlayer(b, fx);
       drawFxLayer(fx);
@@ -656,84 +618,166 @@ function createWaveScene(app) {
     },
     drawUi(ui) {
       const hud = hudSnapshot(sim.state);
-      // XP ribbon, then the compact run cluster. Exact UI colours are deliberately not scene-light dependent.
-      ui.rect(0, 0, W, 5, UI.panel2, 0.92);
-      ui.rect(0, 0, Math.round(W * hud.xpFrac), 5, UI.cyan, 0.95);
-      ui.rect(10, 12, 128, 15, UI.panel, 0.88);
-      ui.rect(12, 14, 124, 11, UI.faint, 0.95);
-      ui.rect(12, 14, Math.round(124 * clamp(hud.hp / hud.maxHp, 0, 1)), 11, hud.hp / hud.maxHp < 0.28 ? UI.danger : UI.gold, 1);
-      font.draw(ui, `${Math.ceil(hud.hp)}/${hud.maxHp}`, 74, 16, { font: font.FONT_TINY, color: UI.black, align: 'center' });
-      font.draw(ui, `WAVE ${hud.wave}${hud.endless ? '+' : ''}/${hud.waveTotal}`, 148, 13, { font: font.FONT_UI, color: UI.ink, shadow: UI.black });
-      font.draw(ui, hud.timeText, W - 14, 13, { font: font.FONT_UI, color: UI.cyanHi, align: 'right', shadow: UI.black });
-      font.draw(ui, `LV ${hud.level}  K ${hud.kills}  G ${hud.gold}`, 12, 34, { font: font.FONT_TINY, color: UI.dim, shadow: UI.black });
-      font.draw(ui, `${hud.score}`, W - 14, 33, { font: font.FONT_UI, color: UI.gold, align: 'right', shadow: UI.black });
-      for (let i = 0; i < hud.inventory.length && i < 8; i++) {
-        const it = hud.inventory[i], x = 12 + i * 24;
-        ui.rect(x, 48, 20, 18, UI.panel, 0.78);
-        ui.rect(x, 48, 20, 2, it.type === 'weapon' ? UI.cyan : UI.gold, 0.95);
-        font.draw(ui, it.key.slice(0, 3).toUpperCase(), x + 10, 53, { font: font.FONT_TINY, color: UI.ink, align: 'center' });
-        font.draw(ui, `${it.level}`, x + 17, 59, { font: font.FONT_TINY, color: UI.gold, align: 'right' });
+      const now = sim.state.time;
+      // ---- display-only combo / fever / pop bookkeeping (never touches the sim) ----
+      // Combo = kills in a sliding 2.5 s window, so it rises in a fight and melts away after it.
+      if (uiPrevKills < 0) uiPrevKills = hud.kills;
+      else if (hud.kills < uiPrevKills) { uiPrevKills = hud.kills; uiKillLog.length = 0; }
+      else if (hud.kills > uiPrevKills) { uiKillLog.push([now, hud.kills - uiPrevKills]); uiPrevKills = hud.kills; }
+      while (uiKillLog.length && now - uiKillLog[0][0] > 2.5) uiKillLog.shift();
+      if (hud.kills > 0 && uiKillLog.length) { uiCombo = 0; for (const k of uiKillLog) uiCombo += k[1]; uiComboT = uiKillLog[uiKillLog.length - 1][0]; }
+      else uiCombo = 0;
+      if (hud.score !== uiPrevScore) { uiPrevScore = hud.score; uiScorePopT = now; }
+      const fever = uiCombo >= 8;
+      const pop = (t0, dur) => { const k = (now - t0) / dur; return k >= 0 && k < 1 ? Math.sin(k * Math.PI) : 0; };
+      const scorePop = pop(uiScorePopT, 0.30);
+      const comboPop = pop(uiComboT, 0.30);
+      const feverPulse = fever ? 0.5 + 0.5 * Math.sin(now * 7) : 0;
+      const F_BIG = font.scaleFont(font.FONT_BOLD, 2);
+      const F_HERO = font.scaleFont(font.FONT_BOLD, 3);
+      const hpFrac = clamp(hud.hp / hud.maxHp, 0, 1);
+      const hurt = hpFrac < 0.28;
+
+      // ---- top candy HUD: ribbon, frosting drip, fat heart HP, wave, clock ----
+      ui.rect(0, 0, W, 8, SK.panel, SK.panelA);
+      pill(ui, 0, 1, Math.max(8, Math.round(W * hud.xpFrac)), 6, SK.accent, 0.95, 2);
+      for (let i = 0; i < 8; i++) ui.rect(8 + i * 52, 2, 2, 4, SK.hi, 0.4);
+      for (let i = 0; i < 21; i++) {
+        const x = i * 20;
+        ui.rect(x, 8, 20, 1, 0xffe4e0, 0.4);
+        ui.rect(x + 3, 9, 14, 1, 0xffe4e0, 0.24);
       }
+      pill(ui, 8, 15, 140, 21, SK.panel, SK.panelA, 7);
+      pill(ui, 12, 19, 132, 13, 0xffffff, 0.3, 5);
+      pill(ui, 12, 19, Math.round(132 * hpFrac), 13, hurt ? 0xff5a7a : SK.accent, 1, 5);
+      candyHeart(ui, 18, 22, SK.ink);
+      font.draw(ui, `${Math.ceil(hud.hp)}`, 58, 22, { font: font.FONT_BOLD, color: SK.ink, shadow: SK.panel });
+      pill(ui, 154, 15, 152, 17, SK.panel, SK.panelA, 6);
+      font.draw(ui, `WAVE ${hud.wave}${hud.endless ? '+' : ''}/${hud.waveTotal}`, 162, 18, { font: font.FONT_BOLD, color: SK.ink });
+      pill(ui, W - 72, 15, 64, 17, SK.panel, SK.panelA, 6);
+      font.draw(ui, hud.timeText, W - 12, 18, { font: font.FONT_BOLD, color: SK.accent, align: 'right' });
+
+      // ---- run cluster + the big score (pops on change, burns during fever) ----
+      font.draw(ui, `LV ${hud.level}  K ${hud.kills}  G ${hud.gold}`, 12, 44, { font: font.FONT_TINY, color: SK.ink, shadow: SK.panel });
+      const big = scorePop > 0.45;
+      font.draw(ui, `${hud.score}`, W - 12, 38 - (big ? 2 : 0), {
+        font: big ? F_HERO : F_BIG, color: fever ? (feverPulse > 0.5 ? 0xfff0b8 : SK.gold) : SK.gold,
+        align: 'right', outline: SK.panel, shadow: SK.panel,
+      });
+      if (fever) {
+        for (let i = 0; i < 8; i++) {
+          const a = now * 2.6 + i * TAU / 8;
+          ui.rect(Math.round(W - 34 + Math.cos(a) * 30) - 1, Math.round(46 + Math.sin(a) * 16), 2, 2, i % 2 ? 0xffe4e0 : 0xffd76b, 0.9);
+        }
+      }
+      if (uiCombo > 1) {
+        const hot = comboPop > 0.4;
+        font.draw(ui, `COMBO ×${uiCombo}`, W - 12, 58, {
+          font: hot ? F_BIG : font.FONT_TINY, color: hot ? 0xffffff : SK.accent, align: 'right', outline: SK.panel,
+        });
+      }
+      if (fever) {
+        const bw = 128 + Math.round(feverPulse * 8), by = 74;
+        pill(ui, W / 2 - bw / 2, by, bw, 20, 0xff7aa8, 0.92, 7);
+        pill(ui, W / 2 - bw / 2 + 4, by + 3, bw - 8, 4, 0xffffff, 0.45, 2);
+        font.draw(ui, 'FEVER!', W / 2, by + 3, { font: F_BIG, color: 0xfff0b8, align: 'center', outline: SK.panel });
+        for (let i = 0; i < 6; i++) {
+          const a = now * 3 + i * TAU / 6;
+          ui.rect(Math.round(W / 2 + Math.cos(a) * (bw / 2 + 9)), Math.round(by + 10 + Math.sin(a) * 13), 2, 2, i % 2 ? 0xffe4e0 : 0xffd76b, 0.9);
+        }
+      }
+
+      // ---- inventory: round candy bubbles with a level bonbon ----
+      for (let i = 0; i < hud.inventory.length && i < 8; i++) {
+        const it = hud.inventory[i], x = 12 + i * 25;
+        pill(ui, x, 48, 21, 19, SK.panel, SK.chipA, 6);
+        pill(ui, x + 3, 51, 15, 2, it.type === 'weapon' ? SK.accent : SK.gold, 0.95, 1);
+        font.draw(ui, it.key.slice(0, 3).toUpperCase(), x + 10, 54, { font: font.FONT_TINY, color: SK.ink, align: 'center' });
+        pill(ui, x + 11, 59, 8, 7, SK.panel, 0.9, 3);
+        font.draw(ui, `${it.level}`, x + 17, 60, { font: font.FONT_TINY, color: SK.gold, align: 'right' });
+      }
+
+      // ---- boss: a big candy pillow with strawberry badges, beating when low ----
       if (hud.boss) {
-        ui.rect(66, H - 34, W - 132, 15, UI.panel, 0.9);
-        ui.rect(68, H - 32, W - 136, 11, UI.faint, 1);
-        ui.rect(68, H - 32, Math.round((W - 136) * hud.boss.frac), 11, UI.rose, 1);
-        font.draw(ui, hud.boss.kind.toUpperCase(), W / 2, H - 49, { font: font.FONT_TINY, color: UI.rose, align: 'center', shadow: UI.black });
+        const low = hud.boss.frac < 0.3;
+        const beat = low ? 0.5 + 0.5 * Math.sin(now * 9) : 0;
+        pill(ui, 60, H - 39, W - 120, 21, SK.panel, SK.panelA, 8);
+        pill(ui, 64, H - 35, W - 128, 13, 0xffffff, 0.28, 5);
+        pill(ui, 64, H - 35, Math.round((W - 128) * hud.boss.frac), 13, low ? (beat > 0.5 ? 0xff5a7a : SK.accent) : SK.accent, 1, 5);
+        candyBerry(ui, 48, H - 36);
+        candyBerry(ui, W - 55, H - 36);
+        font.draw(ui, `♥ ${hud.boss.kind.toUpperCase()} ♥`, W / 2, H - 55, { font: font.FONT_BOLD, color: SK.accent, align: 'center', outline: SK.panel });
       }
       if (hud.bossWarning > 0 && sim.state.mode === 'play') {
-        font.draw(ui, 'SOMETHING CROSSES THE TREE LINE', W / 2, 112, { font: font.FONT_UI, color: UI.rose, align: 'center', shadow: UI.black });
+        const pulse = 0.5 + 0.5 * Math.sin(now * 10);
+        pill(ui, W / 2 - 130, 108, 260, 14, 0x3a1030, 0.55 + pulse * 0.25, 6);
+        font.draw(ui, 'SOMETHING CROSSES THE TREE LINE', W / 2, 111, { font: font.FONT_TINY, color: pulse > 0.5 ? 0xffe4e0 : UI.rose, align: 'center' });
       }
+
       // Damage floaters are world-space text projected through the camera, but drawn in the stable UI layer.
       const camX = cam.x, camY = cam.y;
       for (const f of sim.state.floaters) {
         const a = clamp(f.life / f.max, 0, 1);
         font.draw(ui, f.text, f.x - camX, f.y - camY - 14, {
           font: f.crit ? font.FONT_BOLD : font.FONT_TINY,
-          color: hex(f.color, f.crit ? UI.gold : UI.ink), align: 'center', shadow: UI.black,
+          color: hex(f.color, f.crit ? UI.gold : UI.ink), align: 'center', outline: SK.panel,
         });
         void a;
       }
       if (sim.state.time < 4 && sim.state.mode === 'play') {
-        font.draw(ui, 'DRAG OR WASD — SURVIVE THE WAVES', W / 2, H - 86, { font: font.FONT_TINY, color: UI.dim, align: 'center', shadow: UI.black });
+        pill(ui, W / 2 - 92, H - 92, 184, 15, SK.panel, 0.55, 6);
+        font.draw(ui, 'DRAG OR WASD — SURVIVE THE WAVES', W / 2, H - 89, { font: font.FONT_TINY, color: SK.ink, align: 'center' });
       }
       if (sim.state.mode === 'play' && bannerText) {
         const ba = sim.state.time - bannerT;
         if (ba < 1.9) {
-          font.draw(ui, bannerText, W / 2, 188, { font: font.FONT_BOLD, color: ba < 1.1 ? UI.cyanHi : UI.dim, align: 'center', shadow: UI.black });
+          font.draw(ui, bannerText, W / 2, 188, { font: F_BIG, color: ba < 1.1 ? SK.accent : SK.dim, align: 'center', outline: SK.panel });
         }
       }
+
+      // ---- upgrade cards: candy bonbons, the selected one lifts and sparkles ----
       if (sim.state.mode === 'upgrade') {
-        ui.rect(0, 0, W, H, UI.black, 0.48);
-        font.draw(ui, 'THE RING OFFERS', W / 2, 238, { font: font.FONT_BOLD, color: UI.cyanHi, align: 'center', shadow: UI.black });
-        font.draw(ui, 'choose one', W / 2, 258, { font: font.FONT_TINY, color: UI.dim, align: 'center' });
+        ui.rect(0, 0, W, H, 0x1e0a24, 0.55);
+        pill(ui, W / 2 - 84, 226, 168, 22, 0xff7aa8, 0.95, 8);
+        font.draw(ui, 'THE RING OFFERS', W / 2, 230, { font: F_BIG, color: 0xfff0b8, align: 'center', outline: SK.panel });
+        font.draw(ui, 'choose one', W / 2, 252, { font: font.FONT_TINY, color: 0xffe4e0, align: 'center', shadow: SK.panel });
         for (let i = 0; i < sim.state.offers.length; i++) {
           const r = cardGeom(i), c = sim.state.offers[i], sel = i === upgradeSel;
-          ui.rect(r.x, r.y, r.w, r.h, sel ? UI.panel2 : UI.panel, 0.96);
-          ui.rect(r.x, r.y, 3, r.h, sel ? UI.gold : UI.cyan, 1);
-          ui.rect(r.x + 12, r.y + 14, 28, 28, c.type === 'weapon' ? UI.cyan : c.type === 'curse' ? UI.rose : UI.gold, 0.9);
+          const y = r.y + (sel ? -2 : 0);
+          pill(ui, r.x, y, r.w, r.h, sel ? 0x4a1840 : SK.panel, 0.96, 8);
+          pill(ui, r.x, y, 4, r.h, sel ? SK.gold : SK.accent, 1, 2);
+          if (sel) for (let k = 0; k < 5; k++) ui.rect(r.x + 18 + k * 54, y + 4, 2, 2, k % 2 ? 0xffe4e0 : 0xffd76b, 0.9);
+          const bc = c.type === 'weapon' ? SK.accent : c.type === 'curse' ? 0xff5a7a : SK.gold;
+          ui.rect(r.x + 13, y + 15, 28, 28, bc, 0.92);
+          ui.rect(r.x + 16, y + 18, 22, 6, 0xffffff, 0.35);
           const info = infoOf(c.key);
-          font.draw(ui, info[0].slice(0, 2), r.x + 26, r.y + 23, { font: font.FONT_TINY, color: UI.black, align: 'center' });
-          font.draw(ui, info[0], r.x + 50, r.y + 13, { font: font.FONT_UI, color: sel ? UI.gold : UI.ink });
-          font.draw(ui, `${c.type === 'evolve' ? 'EVOLVE · ' + c.base.toUpperCase() : c.type.toUpperCase()}${c.isNew ? ' · NEW' : ' · LV ' + (c.level + 1)}`, r.x + 50, r.y + 31, { font: font.FONT_TINY, color: c.type === 'curse' ? UI.rose : c.type === 'evolve' ? UI.gold : UI.dim });
-          font.draw(ui, info[1], r.x + 50, r.y + 47, { font: font.FONT_TINY, color: c.type === 'curse' ? UI.rose : UI.ink });
-          font.draw(ui, sel ? 'CONFIRM / TAP' : ' ', r.x + r.w - 10, r.y + r.h - 18, { font: font.FONT_TINY, color: UI.gold, align: 'right' });
+          font.draw(ui, info[0].slice(0, 2), r.x + 27, y + 24, { font: font.FONT_BOLD, color: SK.panel, align: 'center' });
+          font.draw(ui, info[0], r.x + 50, y + 13, { font: font.FONT_UI, color: sel ? SK.gold : SK.ink });
+          font.draw(ui, `${c.type === 'evolve' ? 'EVOLVE · ' + c.base.toUpperCase() : c.type.toUpperCase()}${c.isNew ? ' · NEW' : ' · LV ' + (c.level + 1)}`, r.x + 50, y + 31, { font: font.FONT_TINY, color: c.type === 'curse' ? 0xff5a7a : c.type === 'evolve' ? SK.gold : SK.dim });
+          font.draw(ui, info[1], r.x + 50, y + 47, { font: font.FONT_TINY, color: c.type === 'curse' ? 0xff5a7a : SK.ink });
+          if (sel) pill(ui, r.x + r.w - 72, y + r.h - 22, 62, 13, SK.gold, 0.95, 4);
+          font.draw(ui, sel ? 'CONFIRM' : '', r.x + r.w - 41, y + r.h - 19, { font: font.FONT_TINY, color: SK.panel, align: 'center' });
         }
       }
+
       if (paused) {
-        ui.rect(0, 0, W, H, UI.black, 0.52);
-        font.draw(ui, 'PAUSED', W / 2, H / 2 - 18, { font: font.FONT_BOLD, color: UI.ink, align: 'center', shadow: UI.black });
-        font.draw(ui, 'P / ESC TO RESUME', W / 2, H / 2 + 8, { font: font.FONT_TINY, color: UI.dim, align: 'center' });
+        ui.rect(0, 0, W, H, 0x1e0a24, 0.55);
+        pill(ui, W / 2 - 74, H / 2 - 32, 148, 52, SK.panel, 0.95, 10);
+        font.draw(ui, 'PAUSED', W / 2, H / 2 - 24, { font: F_BIG, color: SK.ink, align: 'center', outline: SK.panel });
+        font.draw(ui, 'P / ESC TO RESUME', W / 2, H / 2 + 2, { font: font.FONT_TINY, color: SK.dim, align: 'center' });
       }
       if (sim.state.mode === 'dead' || sim.state.mode === 'win') {
         const win = sim.state.mode === 'win';
-        ui.rect(0, 0, W, H, UI.black, 0.56);
-        font.draw(ui, win ? 'DAWN HOLDS' : 'THE SNOW TAKES YOU', W / 2, 318, { font: font.FONT_BOLD, color: win ? UI.cyanHi : UI.rose, align: 'center', shadow: UI.black });
-        font.draw(ui, `time ${hud.timeText}   wave ${hud.wave}`, W / 2, 354, { font: font.FONT_UI, color: UI.ink, align: 'center' });
-        font.draw(ui, `kills ${hud.kills}   level ${hud.level}   score ${hud.score}`, W / 2, 374, { font: font.FONT_TINY, color: UI.dim, align: 'center' });
-        ui.rect(W / 2 - 82, 430, 164, 48, UI.panel2, 0.96);
-        ui.rect(W / 2 - 82, 430, 164, 3, UI.gold, 1);
-        font.draw(ui, 'RUN AGAIN', W / 2, 448, { font: font.FONT_UI, color: UI.gold, align: 'center' });
-        font.draw(ui, 'tap / confirm', W / 2, 466, { font: font.FONT_TINY, color: UI.dim, align: 'center' });
+        ui.rect(0, 0, W, H, 0x1e0a24, 0.6);
+        pill(ui, 54, 280, W - 108, 128, SK.panel, 0.94, 12);
+        pill(ui, 54, 280, W - 108, 5, win ? 0x5ff0d6 : 0xff7a95, 1, 2);
+        font.draw(ui, win ? 'DAWN HOLDS' : 'THE SNOW TAKES YOU', W / 2, 300, { font: F_BIG, color: win ? SK.accent : 0xffe4e0, align: 'center', outline: SK.panel });
+        font.draw(ui, `time ${hud.timeText}   wave ${hud.wave}`, W / 2, 330, { font: font.FONT_UI, color: SK.ink, align: 'center' });
+        font.draw(ui, `kills ${hud.kills}   level ${hud.level}   score ${hud.score}`, W / 2, 350, { font: font.FONT_TINY, color: SK.dim, align: 'center' });
+        pill(ui, W / 2 - 82, 430, 164, 48, 0xff7aa8, 0.98, 12);
+        pill(ui, W / 2 - 82, 430, 164, 6, 0xffffff, 0.35, 3);
+        font.draw(ui, 'RUN AGAIN', W / 2, 444, { font: F_BIG, color: 0xfff0b8, align: 'center', outline: SK.panel });
+        font.draw(ui, 'tap / confirm', W / 2, 464, { font: font.FONT_TINY, color: 0xffe4e0, align: 'center' });
       }
     },
     inspect() {

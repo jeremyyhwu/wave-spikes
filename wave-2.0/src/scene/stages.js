@@ -7,8 +7,9 @@ import {
 } from '../../engine/pixelcore.js';
 import {
   WORLD_W, WORLD_H, CENTER_X, CENTER_Y,
-  INK, STONE, SNOW, CYAN, GOLD, BARK, VIOLET, MAT,
+  INK, STONE, SNOW, CYAN, GOLD, ROSE, BARK, VIOLET, MAT,
 } from '../art/theme.js';
+import { STAGE } from '../art/candy.js';
 
 export const OBELISKS = [
   { x: 480, y: 392, h: 82, w: 25, r: 20, seed: 11 },
@@ -28,6 +29,38 @@ function paintSkyVoid(ctx) {
   if (!P) return;
   P.brush({ z: 1, occ: 0 });
   P.rect(0, 0, P.w, P.h, INK[0]);
+  // Bright & cute: candy dusk, chunky round cloud puffs and fat stars.
+  P.rect(0, P.h * 0.3, P.w, P.h, VIOLET[0]);
+  P.rect(0, P.h * 0.55, P.w, P.h, ROSE[0]);
+  P.rect(0, P.h * 0.8, P.w, P.h, ROSE[1]);
+  for (let i = 0; i < 12; i++) {
+    const x = hash2(i, 9, 7300) * P.w, y = P.h * (0.1 + hash2(i, 10, 7300) * 0.75);
+    const rx = 22 + hash2(i, 11, 7300) * 36, ry = 10 + hash2(i, 12, 7300) * 10;
+    P.ellipse(x, y + ry * 0.3, rx * 1.1, ry, VIOLET[2]);
+    P.ellipse(x - rx * 0.3, y - ry * 0.2, rx * 0.7, ry * 0.7, SNOW[2]);
+    P.ellipse(x - rx * 0.1, y - ry * 0.5, rx * 0.4, ry * 0.4, SNOW[3]);
+  }
+  for (let i = 0; i < 26; i++) {
+    const x = hash2(i, 13, 7400) * P.w, y = hash2(i, 14, 7400) * P.h * 0.85;
+    P.rect(Math.round(x), Math.round(y), 2, 2, i % 3 ? SNOW[4] : GOLD[3]);
+  }
+  P.ellipse(P.w * 0.2, P.h * 0.14, 18, 18, GOLD[2]);
+  P.ellipse(P.w * 0.2, P.h * 0.14, 8, 8, GOLD[4]);
+  // A candy moon with a face and a sprinkle orbit - the sky is a toy, not a night.
+  const mx = P.w * 0.8, my = P.h * 0.17;
+  P.ellipse(mx, my, 30, 30, SNOW[2]);
+  P.ellipse(mx - 5, my - 5, 24, 24, SNOW[3]);
+  P.ellipse(mx - 10, my - 10, 12, 12, SNOW[4]);
+  P.ellipse(mx - 9, my - 3, 3, 4, INK[0]);
+  P.ellipse(mx + 9, my - 3, 3, 4, INK[0]);
+  P.ellipse(mx - 14, my + 6, 4, 2, ROSE[2]);
+  P.ellipse(mx + 14, my + 6, 4, 2, ROSE[2]);
+  P.line(mx - 6, my + 8, mx, my + 11, INK[0], 1);
+  P.line(mx, my + 11, mx + 6, my + 8, INK[0], 1);
+  for (let i = 0; i < 10; i++) {
+    const a = i * Math.PI * 2 / 10 + 0.3;
+    P.ellipse(mx + Math.cos(a) * 38, my + Math.sin(a) * 38, 2, 2, i % 2 ? ROSE[3] : GOLD[3]);
+  }
 }
 
 function paintFarCanopy(ctx) {
@@ -131,8 +164,8 @@ function paintArenaFloor(ctx) {
     const a = hash2(i, 21, 930) * Math.PI * 2, rr = 220 + hash2(i, 22, 930) * 355;
     const x = CENTER_X + Math.cos(a) * rr * 0.78, y = CENTER_Y + Math.sin(a) * rr * 1.05;
     const rx = 20 + hash2(i, 23, 930) * 44, ry = 9 + hash2(i, 24, 930) * 22;
-    const drift = shapeEdge(shapeLobes(x, y, rx, ry, { n: 4 + (i % 3), seed: 930 + i, core: 0.66 }), { kind: 'scallop', amp: 2, cell: 9, seed: 930 + i });
-    paintSurface(P, drift, formRelief({ shape: drift, round: 9, seed: 930 + i }), {
+    const drift = shapeEdge(shapeLobes(x, y, rx, ry, { n: 4 + (i % 3), seed: 930 + i, core: 0.66 }), { kind: 'scallop', amp: STAGE.scallop, cell: 9, seed: 930 + i });
+    paintSurface(P, drift, formRelief({ shape: drift, round: STAGE.driftRound, seed: 930 + i }), {
       ramp: SNOW, body: i % 2, vary: 0.18, wear: 0.16, occ: 0, seed: 930 + i,
       light: MAT.snow,
       pattern: patternOf('clumps', { cell: [13, 9], gap: 0.18, seed: 930 + i }),
@@ -160,6 +193,35 @@ function paintArenaFloor(ctx) {
     const rx = 2.5 + hash2(i, 73, 951) * 5, ry = rx * (0.45 + hash2(i, 74, 951) * 0.3);
     P.ellipse(x, y, rx, ry, SNOW[1 + (i % 2)]);
     P.ellipse(x - rx * 0.2, y - ry * 0.4, rx * 0.55, ry * 0.5, SNOW[2 + (i % 2)]);
+  }
+
+  // Candy flourishes on the frosting floor, composition untouched: sprinkle dots, then gumdrops
+  // and lollipops. They are decoration, so they stay off the rune circle and out of the play path.
+  for (let i = 0; i < 24; i++) {
+    const a = hash2(i, 83, 953) * Math.PI * 2, rr = 140 + hash2(i, 84, 953) * 410;
+    const x = CENTER_X + Math.cos(a) * rr * 0.76, y = CENTER_Y + Math.sin(a) * rr * 1.03;
+    const c = i % 3 === 0 ? ROSE[3] : i % 3 === 1 ? GOLD[3] : CYAN[3];
+    P.brush({ z: Z.SURFACE - 0.03, occ: 0, ztest: false });
+    P.ellipse(x, y, 2.6, 2.0, c);
+    P.ellipse(x - 0.7, y - 0.7, 1.1, 0.9, c === ROSE[3] ? ROSE[4] : c === GOLD[3] ? GOLD[4] : CYAN[4]);
+  }
+  for (let i = 0; i < 12; i++) {
+    const a = hash2(i, 85, 954) * Math.PI * 2, rr = 160 + hash2(i, 86, 954) * 380;
+    const x = CENTER_X + Math.cos(a) * rr * 0.76, y = CENTER_Y + Math.sin(a) * rr * 1.03;
+    const c = i % 3 === 0 ? ROSE[3] : i % 3 === 1 ? GOLD[3] : CYAN[3];
+    P.brush({ z: Z.SURFACE - 0.032, occ: 0, ztest: false });
+    P.ellipse(x, y, 5, 3.6, c);
+    P.ellipse(x, y - 2, 4, 2, SNOW[3]);
+    P.rect(x - 2, y - 1, 1, 1, SNOW[4]);
+  }
+  for (let i = 0; i < 4; i++) {
+    const a = hash2(i, 87, 955) * Math.PI * 2, rr = 200 + hash2(i, 88, 955) * 320;
+    const x = CENTER_X + Math.cos(a) * rr * 0.76, y = CENTER_Y + Math.sin(a) * rr * 1.03;
+    P.brush({ z: Z.SURFACE - 0.032, occ: 0, ztest: false });
+    P.ellipse(x, y, 6, 6, ROSE[2]);
+    P.ellipse(x, y, 4, 4, SNOW[3]);
+    P.ellipse(x, y, 2, 2, ROSE[3]);
+    P.rect(x, y + 6, 1, 10, SNOW[2]);
   }
 }
 
@@ -195,7 +257,7 @@ function paintObelisk(ctx, o) {
   const P = ctx.layers.surface;
   // contact footprint / broken base stones
   const base = shapeLobes(o.x, o.y + 4, o.w * 1.45, o.w * 0.62, { n: 4, seed: o.seed + 200, core: 0.72 });
-  paintSurface(P, base, formRelief({ shape: base, round: 5, seed: o.seed + 201 }), {
+  paintSurface(P, base, formRelief({ shape: base, round: STAGE.rockRound, seed: o.seed + 201 }), {
     ramp: STONE, body: 3, vary: 0.35, wear: 0.45, occ: 150, seed: o.seed + 202, light: MAT.stone,
     pattern: patternOf('cells', { cell: [9, 7], cracks: 0.55, seed: o.seed + 203 }),
   }, { z: Z.PROP + 0.025, origin: [o.x, o.y] });
@@ -203,7 +265,7 @@ function paintObelisk(ctx, o) {
   const yTop = Math.round(o.y - o.h);
   let body = shapeProfile(o.x, yTop, o.h, (t) => (o.w * (0.42 + 0.58 * (1 - t))) / 2, { lean: (t) => Math.sin(t * Math.PI) * (hash2(o.seed, 1, 5) - 0.5) * 5 });
   body = shapeEdge(body, { kind: 'chip', amp: 2, cell: 7, seed: o.seed + 1, share: 0.25 });
-  paintSurface(P, body, formRelief({ shape: body, round: Math.max(3, o.w * 0.38), bumps: [[0.04, 2]], seed: o.seed + 2 }), {
+  paintSurface(P, body, formRelief({ shape: body, round: Math.max(3, o.w * STAGE.obeliskRound), bumps: [[0.04, 2]], seed: o.seed + 2 }), {
     ramp: STONE, body: 3, vary: 0.3, wear: 0.42, occ: 220, seed: o.seed + 3, light: MAT.stone,
     pattern: patternSum(
       patternOf('cells', { cell: [13, 11], cracks: 0.42, seed: o.seed + 4 }),
@@ -212,7 +274,7 @@ function paintObelisk(ctx, o) {
   }, { z: Z.PROP, origin: [o.x, yTop] });
 
   const cap = shapeLobes(o.x, yTop + 3, o.w * 0.72, 4.5, { n: 3, seed: o.seed + 220, core: 0.7 });
-  paintSurface(P, cap, formRelief({ shape: cap, round: 2, seed: o.seed + 221 }), {
+  paintSurface(P, cap, formRelief({ shape: cap, round: STAGE.capRound, seed: o.seed + 221 }), {
     ramp: SNOW, body: 2, vary: 0.15, wear: 0.08, occ: 0, seed: o.seed + 222, light: MAT.snow,
   }, { z: Z.PROP - 0.012, ztest: false, origin: [o.x, yTop] });
 
@@ -241,7 +303,7 @@ function paintBoundaryTeeth(ctx) {
     const rx = 390 + (hash2(i, 2, 780) - 0.5) * 20, ry = 574 + (hash2(i, 3, 780) - 0.5) * 24;
     const x = CENTER_X + Math.cos(a) * rx, y = CENTER_Y + Math.sin(a) * ry;
     const rock = shapeLobes(x, y, 10 + hash2(i, 4, 780) * 18, 6 + hash2(i, 5, 780) * 14, { n: 3, seed: 780 + i, core: 0.68 });
-    paintSurface(P, rock, formRelief({ shape: rock, round: 5, seed: 780 + i }), {
+    paintSurface(P, rock, formRelief({ shape: rock, round: STAGE.rockRound, seed: 780 + i }), {
       ramp: i % 4 === 0 ? SNOW : STONE, body: 2, vary: 0.3, wear: 0.38, occ: 120, seed: 780 + i, light: i % 4 === 0 ? MAT.snow : MAT.stone,
       pattern: patternOf('clumps', { cell: [8, 6], seed: 780 + i }),
     }, { z: Z.PROP + 0.04, origin: [x, y] });
