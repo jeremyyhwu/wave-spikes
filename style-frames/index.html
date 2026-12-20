@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wave 2.0 · 风格三选一</title>
+<style>
+  :root{--bg:#0c1018;--ink:#edf2fa;--dim:#8e9ab0;--line:#28313f}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,"PingFang SC",sans-serif;padding:24px 18px 48px;max-width:1500px;margin:0 auto}
+  h1{font-size:22px}
+  h2{font-size:16px;margin:30px 0 6px}
+  .sub{color:var(--dim);margin:6px 0 16px;font-size:13.5px}
+  .sub.bad{color:#ff8fa3}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .card{background:#151b26;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .card img{display:block;width:100%;height:auto}
+  .cap{padding:10px 12px;font-size:13px;color:var(--dim)}
+  .cap b{color:var(--ink);font-size:14px}
+  @media (max-width:820px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+  <h1>Wave 2.0 · 风格三选一</h1>
+  <p class="sub">同场景、同镜头、同一时刻，只改风格。选一张，再全量改。</p>
+
+  <h2>v2 · 语义换向（当前）</h2>
+  <p class="sub">机制、数值、判定不变；投射物 / 敌人 / 掉落 / UI / 背景整套语义跟着风格换。</p>
+  <div class="grid">
+    <div class="card"><img src="v2/A-bright-cute.png" alt="A 明亮可爱"><div class="cap"><b>A · 明亮可爱</b><br>糖果世界：软糖投射物、圆滚小怪、爱心星星掉落、泡泡 UI。</div></div>
+    <div class="card"><img src="v2/B-shinkai.png" alt="B 新海诚"><div class="cap"><b>B · 新海诚</b><br>黄昏剧场：花瓣光带、光晕剪影、萤火虫掉落、纤细高对比 UI。</div></div>
+    <div class="card"><img src="v2/C-miyazaki.png" alt="C 宫崎骏"><div class="cap"><b>C · 宫崎骏</b><br>黄金时刻：树叶种子煤灰、森林精灵、橡果掉落、手绘暖纸 UI。</div></div>
+  </div>
+
+  <h2>v1 · 只换配色（已被主人否掉）</h2>
+  <p class="sub bad">「只是换皮」- 保留作对照，不作为选项。</p>
+  <div class="grid">
+    <div class="card"><img src="A-bright-cute.png" alt="A v1"></div>
+    <div class="card"><img src="B-shinkai.png" alt="B v1"></div>
+    <div class="card"><img src="C-miyazaki.png" alt="C v1"></div>
+  </div>
+</body>
+</html>
