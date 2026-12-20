@@ -1,0 +1,300 @@
+{
+ "version": 1,
+ "size": [
+  420,
+  880
+ ],
+ "scene": [
+  960,
+  1320
+ ],
+ "start": [
+  0.5,
+  0.52
+ ],
+ "seed": 20,
+ "tones": "local",
+ "source": {
+  "kind": "brief"
+ },
+ "palette": {
+  "colors": [],
+  "ramps": {
+   "ink": [
+    19973,
+    45831,
+    719902,
+    13271614
+   ],
+   "stone": [
+    528935,
+    923697,
+    1642568,
+    2576197,
+    4018296
+   ],
+   "snow": [
+    3358815,
+    5733272,
+    8887752,
+    12635076,
+    15918066
+   ],
+   "cyan": [
+    158005,
+    551790,
+    1284015,
+    5220555,
+    10909986
+   ],
+   "gold": [
+    2503439,
+    9115924,
+    14092070,
+    15578438,
+    16763858
+   ],
+   "rose": [
+    2752788,
+    5707822,
+    8857664,
+    14698544,
+    16730543
+   ],
+   "bark": [
+    592138,
+    1184036,
+    2175019,
+    3555402
+   ],
+   "violet": [
+    1380121,
+    2697253,
+    4406607,
+    6786924
+   ]
+  }
+ },
+ "planes": [
+  {
+   "name": "play",
+   "depth": 0,
+   "value": [
+    18,
+    72
+   ]
+  },
+  {
+   "name": "bg1",
+   "depth": 0.25,
+   "value": [
+    15,
+    58
+   ],
+   "haze": 0.24
+  },
+  {
+   "name": "bg2",
+   "depth": 0.6,
+   "value": [
+    20,
+    50
+   ],
+   "haze": 0.48
+  },
+  {
+   "name": "bg3",
+   "depth": 1,
+   "value": [
+    25,
+    46
+   ],
+   "haze": 0.7
+  },
+  {
+   "name": "sky",
+   "depth": 1,
+   "value": [
+    8,
+    32
+   ],
+   "haze": 0.7
+  }
+ ],
+ "shapes": [
+  {
+   "id": "arena-floor",
+   "plane": "play",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "form": {
+    "kind": "plane",
+    "pitch": 58
+   },
+   "material": {
+    "ramp": "stone",
+    "body": 2,
+    "pattern": {
+     "kind": "tiles",
+     "cell": 0.08
+    },
+    "wear": 0.45,
+    "cast": "none"
+   }
+  },
+  {
+   "id": "rune-circle",
+   "plane": "play",
+   "role": "accent",
+   "shape": {
+    "box": [
+     0.34,
+     0.39,
+     0.32,
+     0.23
+    ],
+    "kind": "ellipse"
+   },
+   "form": {
+    "kind": "flat"
+   },
+   "material": {
+    "ramp": "cyan",
+    "body": 3,
+    "emis": 80,
+    "cast": "none"
+   }
+  },
+  {
+   "id": "north-tree-wall",
+   "plane": "bg1",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0,
+     0,
+     1,
+     0.16
+    ]
+   },
+   "form": {
+    "kind": "relief"
+   },
+   "material": {
+    "ramp": "bark",
+    "body": 2,
+    "cast": "form"
+   }
+  },
+  {
+   "id": "south-tree-wall",
+   "plane": "bg1",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0,
+     0.88,
+     1,
+     0.12
+    ]
+   },
+   "form": {
+    "kind": "relief"
+   },
+   "material": {
+    "ramp": "bark",
+    "body": 2,
+    "cast": "form"
+   }
+  },
+  {
+   "id": "far-canopy",
+   "plane": "bg3",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "form": {
+    "kind": "relief"
+   },
+   "material": {
+    "ramp": "violet",
+    "body": 2,
+    "cast": "none"
+   }
+  }
+ ],
+ "light": {
+  "key": {
+   "azimuth": 115,
+   "elevation": 32,
+   "behind": false,
+   "color": 10853471,
+   "intensity": 0.72
+  },
+  "fill": {
+   "near": 0.26,
+   "far": 0.36
+  },
+  "haze": {
+   "color": 5725853,
+   "from": 0.18,
+   "to": 0.62
+  },
+  "lamps": [
+   {
+    "x": 0.5,
+    "y": 0.52,
+    "radius": 0.18,
+    "color": 15578438,
+    "plane": "play"
+   }
+  ],
+  "mirrors": []
+ },
+ "motion": [],
+ "regions": [
+  {
+   "name": "arena-floor",
+   "box": [
+    0.24,
+    0.35,
+    0.52,
+    0.38
+   ],
+   "shape": "arena-floor"
+  },
+  {
+   "name": "rune-circle",
+   "box": [
+    0.34,
+    0.39,
+    0.32,
+    0.23
+   ],
+   "shape": "rune-circle"
+  },
+  {
+   "name": "tree-wall",
+   "box": [
+    0,
+    0,
+    1,
+    0.16
+   ],
+   "shape": "north-tree-wall"
+  }
+ ]
+}
